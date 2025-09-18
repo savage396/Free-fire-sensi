@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire Sensi Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: white;
+            overflow: hidden; /* Prevent body scroll during animation */
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1f2937, #374151);
+        }
+        .text-neon-red {
+            text-shadow: 0 0 5px #ff2d55, 0 0 10px #ff2d55;
+        }
+
+        /* Splash Screen Styles */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #0d1117;
+            z-index: 100;
+            transition: opacity 0.5s ease-out;
+            gap: 2rem;
+            text-align: center;
+        }
+        #splash-screen h1 {
+            font-size: 5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 45, 85, 0.5);
+            animation: glitch 1s infinite;
+        }
+        #splash-screen p {
+            font-size: 1.25rem;
+            color: #9ca3af;
+        }
+        @keyframes glitch {
+            0%, 100% {
+                text-shadow: 0 0 10px rgba(255, 45, 85, 0.5);
+                transform: translate(0, 0);
+            }
+            20% {
+                text-shadow: -2px -2px 0 #00f, 2px 2px 0 #f00;
+                transform: translate(2px, 2px);
+            }
+            40% {
+                text-shadow: -2px 2px 0 #0f0, 2px -2px 0 #00f;
+                transform: translate(-2px, -2px);
+            }
+            60% {
+                text-shadow: 2px -2px 0 #f00, -2px 2px 0 #0f0;
+                transform: translate(-2px, 2px);
+            }
+            80% {
+                text-shadow: 2px 2px 0 #00f, -2px -2px 0 #f00;
+                transform: translate(2px, -2px);
+            }
+        }
+        
+        /* Slide to unlock styles */
+        #slide-to-unlock {
+            width: 80%;
+            max-width: 400px;
+            height: 60px;
+            border-radius: 30px;
+            background-color: #2d3748;
+            position: relative;
+            overflow: hidden;
+        }
+        #slider {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff2d55, #f56565);
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            transition: transform 0.2s ease-out;
+        }
+        #slide-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #9ca3af;
+            font-size: 1rem;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen flex items-center justify-center">
+    <!-- Initial Loading Screen & Login -->
+    <div id="splash-screen">
+        <div class="mb-4">
+            <h1 class="text-white">Savage</h1>
+            <p>Slide or sign in to access</p>
+        </div>
+        
+        <!-- Slide to Unlock UI -->
+        <div id="slide-to-unlock" class="relative">
+            <div id="slider" class="touch-action-none">
+                <i class="fas fa-chevron-right text-white"></i>
+            </div>
+            <span id="slide-text">SLIDE TO ACCESS</span>
+        </div>
+        
+        <!-- Social Login Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 mt-8">
+            <button onclick="signInWithGoogle()" class="flex items-center justify-center bg-white text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-200 transition-all duration-300 transform hover:scale-105">
+                <i class="fab fa-google mr-3"></i> Sign in with Google
+            </button>
+            <button onclick="signInWithFacebook()" class="flex items-center justify-center bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-all duration-300 transform hover:scale-105">
+                <i class="fab fa-facebook mr-3"></i> Sign in with Facebook
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App Content -->
+    <div id="main-content" class="hidden w-full max-w-2xl bg-gray-800 p-6 sm:p-10 rounded-3xl shadow-2xl">
+        <div id="loading-spinner" class="hidden absolute inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center rounded-3xl">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-red-500"></div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center mb-6">
+            <i class="fas fa-crosshairs text-4xl sm:text-5xl text-red-500 mr-4 text-neon-red"></i>
+            <h1 class="text-3xl sm:text-4xl font-bold text-center text-red-500 text-neon-red">Sensi Generator</h1>
+            <p id="user-id" class="text-xs text-gray-400 mt-2 break-all"></p>
+        </div>
+
+        <!-- Inputs Section -->
+        <div id="input-section" class="mb-8">
+            <p class="text-sm sm:text-base text-gray-300 text-center mb-6">Enter your device details to get recommended Free Fire sensitivity settings for optimal headshot accuracy.</p>
+            <div class="mb-6">
+                <label for="ram-input" class="block text-sm sm:text-base font-medium text-gray-400 mb-2">Device RAM (in GB):</label>
+                <input type="number" id="ram-input" class="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="e.g., 4, 6, 8, 12">
+            </div>
+            <div class="mb-6">
+                <label for="refresh-rate-input" class="block text-sm sm:text-base font-medium text-gray-400 mb-2">Screen Refresh Rate (in Hz):</label>
+                <input type="number" id="refresh-rate-input" class="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="e.g., 60, 90, 120">
+            </div>
+            <div class="mb-6">
+                <label for="dpi-input" class="block text-sm sm:text-base font-medium text-gray-400 mb-2">Device DPI (Optional):</label>
+                <input type="number" id="dpi-input" class="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="e.g., 400, 500, 600">
+            </div>
+            <button onclick="generateSensitivity()" class="w-full gradient-bg text-white font-bold py-3 rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                Generate Sensitivity
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="hidden">
+            <div class="bg-gray-700 p-6 rounded-2xl mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4 text-red-400 text-center">Recommended Settings</h2>
+                <div id="sensitivity-display" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Results will be injected here by JavaScript -->
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row gap-4">
+                    <button id="copy-btn" onclick="copySensitivity()" class="flex-1 gradient-bg text-white font-bold py-3 rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-copy mr-2"></i>Copy
+                    </button>
+                    <button id="save-btn" onclick="saveSensitivity()" class="flex-1 bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-save mr-2"></i>Save
+                    </button>
+                    <button onclick="resetApp()" class="flex-1 bg-gray-600 text-white font-bold py-3 rounded-lg hover:bg-gray-700 transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-redo mr-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+            <div class="bg-gray-700 p-6 rounded-2xl">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4 text-red-400 text-center">Tips for Headshots</h2>
+                <ul class="list-disc list-inside text-gray-300 space-y-2">
+                    <li>Practice "drag-shot" aiming in Training Mode.</li>
+                    <li>For close-range, a higher General sensitivity is often better.</li>
+                    <li>Lower the Sniper Scope sensitivity for more precise long-range shots.</li>
+                    <li>Always test and fine-tune these settings in-game until they feel perfect for you.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Saved Settings Section -->
+        <div id="saved-settings-section" class="mt-8">
+            <h2 class="text-xl sm:text-2xl font-bold mb-4 text-red-400 text-center">Your Saved Profiles</h2>
+            <div id="saved-profiles-display" class="space-y-4">
+                <p id="no-saved-profiles" class="text-center text-gray-400">No saved profiles yet.</p>
+                <!-- Saved profiles will be injected here -->
+            </div>
+        </div>
+
+        <!-- Alert Modal -->
+        <div id="alert-modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center">
+            <div class="bg-gray-800 p-6 rounded-xl shadow-xl w-11/12 max-w-sm text-center">
+                <h3 id="alert-title" class="text-2xl font-bold text-red-500 mb-3"></h3>
+                <p id="alert-message" class="text-gray-300 mb-6"></p>
+                <button onclick="closeAlert()" class="w-full gradient-bg text-white font-bold py-2 rounded-lg hover:shadow-md transition-all duration-300">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // IMPORTANT: Update these with your own Firebase project details
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        const appId = 'savage-app-id'; // A unique ID for your app
+
+        let db, auth;
+        let userId;
+        let currentSensitivity = {};
+        let isSliding = false;
+        let startX = 0;
+
+        // Custom modal-like alert function
+        function customAlert(title, message) {
+            const modal = document.getElementById('alert-modal');
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            modal.classList.remove('hidden');
+        }
+
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.add('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loading-spinner').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-spinner').classList.add('hidden');
+        }
+
+        function hideSplashScreen() {
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContent = document.getElementById('main-content');
+            splashScreen.style.opacity = '0';
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                mainContent.classList.remove('hidden');
+                document.body.style.overflow = 'auto'; // Enable body scroll
+            }, 500);
+        }
+
+        // Initialize Firebase and set up auth listener
+        async function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('user-id').innerText = `User ID: ${userId}`;
+                        setupRealtimeListener();
+                    } else {
+                        userId = null;
+                        document.getElementById('user-id').innerText = `User ID: Not authenticated`;
+                        displaySavedProfiles([]);
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                customAlert('Error', 'Failed to connect to the database. Please check your Firebase configuration.');
+            }
+        }
+        
+        async function setupRealtimeListener() {
+            if (!db || !userId) return;
+            try {
+                const q = collection(db, `sensitivities`);
+                onSnapshot(q, (snapshot) => {
+                    const profiles = [];
+                    snapshot.forEach((doc) => {
+                        profiles.push({ id: doc.id, ...doc.data() });
+                    });
+                    displaySavedProfiles(profiles);
+                });
+            } catch (error) {
+                console.error("Error setting up real-time listener:", error);
+                customAlert('Error', 'Failed to fetch saved profiles.');
+            }
+        }
+
+        async function saveSensitivity() {
+            if (!currentSensitivity || Object.keys(currentSensitivity).length === 0) {
+                customAlert('Save Error', 'Please generate sensitivity settings first.');
+                return;
+            }
+            if (!userId) {
+                customAlert('Authentication Required', 'You must be signed in to save settings. Please use one of the buttons below to sign in.');
+                return;
+            }
+
+            showLoading();
+            try {
+                await addDoc(collection(db, `sensitivities`), {
+                    ...currentSensitivity,
+                    timestamp: new Date()
+                });
+                customAlert('Success', 'Settings saved successfully!');
+            } catch (error) {
+                console.error("Error saving sensitivity:", error);
+                customAlert('Save Error', 'Failed to save settings. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function generateSensitivity() {
+            const ramInput = document.getElementById('ram-input').value;
+            const refreshRateInput = document.getElementById('refresh-rate-input').value;
+            const dpiInput = document.getElementById('dpi-input').value;
+
+            if (!ramInput || !refreshRateInput) {
+                customAlert('Input Required', 'Please enter both your device RAM and Refresh Rate.');
+                return;
+            }
+
+            const ram = parseInt(ramInput);
+            const refreshRate = parseInt(refreshRateInput);
+            const dpi = parseInt(dpiInput) || null;
+
+            let general, redDot, scope2x, scope4x, sniperScope;
+
+            const baseGeneral = 160;
+            const baseRedDot = 170;
+            const baseScope2x = 150;
+            const baseScope4x = 130;
+            const baseSniperScope = 80;
+
+            let ramFactor = 1;
+            if (ram >= 8 && refreshRate >= 120) {
+                ramFactor = 0.9;
+            } else if (ram >= 6 && refreshRate >= 90) {
+                ramFactor = 1;
+            } else {
+                ramFactor = 1.1;
+            }
+
+            let dpiFactor = 1;
+            if (dpi) {
+                dpiFactor = 1 - (dpi - 400) / 400;
+            }
+
+            general = Math.floor(Math.min(200, Math.max(0, baseGeneral * ramFactor * dpiFactor + Math.random() * 10)));
+            redDot = Math.floor(Math.min(200, Math.max(0, baseRedDot * ramFactor * dpiFactor + Math.random() * 10)));
+            scope2x = Math.floor(Math.min(200, Math.max(0, baseScope2x * ramFactor * dpiFactor + Math.random() * 10)));
+            scope4x = Math.floor(Math.min(200, Math.max(0, baseScope4x * ramFactor * dpiFactor + Math.random() * 10)));
+            sniperScope = Math.floor(Math.min(200, Math.max(0, baseSniperScope * ramFactor * dpiFactor + Math.random() * 10)));
+
+            currentSensitivity = { general, redDot, scope2x, scope4x, sniperScope };
+            displaySensitivity(currentSensitivity);
+        }
+
+        function displaySensitivity(data) {
+            const displayElement = document.getElementById('sensitivity-display');
+            displayElement.innerHTML = '';
+            
+            const sensitivityData = [
+                { name: 'General', value: data.general },
+                { name: 'Red Dot', value: data.redDot },
+                { name: '2x Scope', value: data.scope2x },
+                { name: '4x Scope', value: data.scope4x },
+                { name: 'Sniper Scope', value: data.sniperScope }
+            ];
+
+            sensitivityData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'flex flex-col items-center p-4 bg-gray-800 rounded-lg shadow-inner';
+                itemDiv.innerHTML = `
+                    <p class="text-sm sm:text-base text-gray-400 mb-1">${item.name}</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-red-500">${item.value}</p>
+                `;
+                displayElement.appendChild(itemDiv);
+            });
+            
+            document.getElementById('input-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+        }
+
+        function displaySavedProfiles(profiles) {
+            const container = document.getElementById('saved-profiles-display');
+            container.innerHTML = '';
+            if (profiles.length === 0) {
+                container.innerHTML = `<p id="no-saved-profiles" class="text-center text-gray-400">No saved profiles yet.</p>`;
+                return;
+            }
+
+            profiles.forEach(profile => {
+                const profileDiv = document.createElement('div');
+                profileDiv.className = 'bg-gray-700 p-4 rounded-xl flex items-center justify-between';
+                profileDiv.innerHTML = `
+                    <div>
+                        <p class="font-bold text-red-400 mb-2">Profile on ${new Date(profile.timestamp.seconds * 1000).toLocaleDateString()}</p>
+                        <p class="text-sm text-gray-300">General: ${profile.general}, Red Dot: ${profile.redDot}</p>
+                    </div>
+                    <button onclick="loadProfile('${profile.id}')" class="bg-gray-600 text-white py-1 px-3 rounded-lg hover:bg-gray-700">Load</button>
+                    <button onclick="deleteProfile('${profile.id}')" class="bg-red-600 text-white py-1 px-3 rounded-lg hover:bg-red-700 ml-2">Delete</button>
+                `;
+                container.appendChild(profileDiv);
+            });
+        }
+        
+        async function loadProfile(profileId) {
+            if (!db || !userId) {
+                customAlert('Authentication Error', 'You must be signed in to load a profile.');
+                return;
+            }
+            showLoading();
+            try {
+                const docRef = doc(db, `sensitivities`, profileId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    currentSensitivity = data;
+                    displaySensitivity(data);
+                    customAlert('Profile Loaded', 'Sensitivity settings have been loaded.');
+                } else {
+                    customAlert('Error', 'Profile not found.');
+                }
+            } catch (error) {
+                console.error("Error loading profile:", error);
+                customAlert('Error', 'Failed to load profile.');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function deleteProfile(profileId) {
+            if (!db || !userId) {
+                customAlert('Authentication Error', 'You must be signed in to delete a profile.');
+                return;
+            }
+            showLoading();
+            try {
+                const docRef = doc(db, `sensitivities`, profileId);
+                await deleteDoc(docRef);
+                customAlert('Success', 'Profile deleted successfully.');
+            } catch (error) {
+                console.error("Error deleting profile:", error);
+                customAlert('Error', 'Failed to delete profile.');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function signInWithGoogle() {
+            showLoading();
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Google sign-in failed:", error);
+                customAlert('Sign-in Error', 'Google sign-in failed. Please try again or check your browser settings.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function signInWithFacebook() {
+            showLoading();
+            try {
+                const provider = new FacebookAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Facebook sign-in failed:", error);
+                customAlert('Sign-in Error', 'Facebook sign-in failed. Please try again or check your browser settings.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function copySensitivity() {
+            if (!currentSensitivity || Object.keys(currentSensitivity).length === 0) {
+                customAlert('Copy Error', 'No settings to copy.');
+                return;
+            }
+            const settingsString = `General: ${currentSensitivity.general}, Red Dot: ${currentSensitivity.redDot}, 2x Scope: ${currentSensitivity.scope2x}, 4x Scope: ${currentSensitivity.scope4x}, Sniper Scope: ${currentSensitivity.sniperScope}`;
+            
+            const textArea = document.createElement('textarea');
+            textArea.value = settingsString;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                customAlert('Copied!', 'Settings copied to clipboard.');
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                customAlert('Copy Error', 'Failed to copy settings.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function resetApp() {
+            document.getElementById('input-section').classList.remove('hidden');
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('ram-input').value = '';
+            document.getElementById('refresh-rate-input').value = '';
+            document.getElementById('dpi-input').value = '';
+            currentSensitivity = {};
+        }
+
+        // Slide to unlock logic
+        const slider = document.getElementById('slider');
+        const slideToUnlock = document.getElementById('slide-to-unlock');
+        const slideText = document.getElementById('slide-text');
+
+        function startSlide(e) {
+            e.preventDefault();
+            isSliding = true;
+            startX = e.clientX || e.touches[0].clientX;
+            slider.style.transition = 'none';
+        }
+
+        function moveSlide(e) {
+            if (!isSliding) return;
+            const currentX = e.clientX || e.touches[0].clientX;
+            const diff = currentX - startX;
+            const newPos = Math.min(Math.max(0, diff), slideToUnlock.offsetWidth - slider.offsetWidth - 10);
+            slider.style.transform = `translateX(${newPos}px)`;
+            slideText.style.opacity = 1 - (newPos / (slideToUnlock.offsetWidth - slider.offsetWidth - 10));
+        }
+
+        function endSlide() {
+            if (!isSliding) return;
+            isSliding = false;
+            slider.style.transition = 'transform 0.2s ease-out';
+            if (parseInt(slider.style.transform.replace('translateX(', '').replace('px)', '')) > slideToUnlock.offsetWidth - slider.offsetWidth - 50) {
+                hideSplashScreen();
+            } else {
+                slider.style.transform = 'translateX(0)';
+                slideText.style.opacity = '1';
+            }
+        }
+
+        // Mouse events
+        slider.addEventListener('mousedown', startSlide);
+        document.addEventListener('mousemove', moveSlide);
+        document.addEventListener('mouseup', endSlide);
+
+        // Touch events
+        slider.addEventListener('touchstart', (e) => startSlide(e));
+        document.addEventListener('touchmove', (e) => moveSlide(e));
+        document.addEventListener('touchend', endSlide);
+        
+        window.onload = initializeFirebase;
+        window.generateSensitivity = generateSensitivity;
+        window.saveSensitivity = saveSensitivity;
+        window.copySensitivity = copySensitivity;
+        window.resetApp = resetApp;
+        window.closeAlert = closeAlert;
+        window.loadProfile = loadProfile;
+        window.deleteProfile = deleteProfile;
+        window.signInWithGoogle = signInWithGoogle;
+        window.signInWithFacebook = signInWithFacebook;
+    </script>
+</body>
+</html>
+
